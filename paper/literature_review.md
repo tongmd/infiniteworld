@@ -35,7 +35,7 @@ control signal for final raster synthesis?
   - Combines LLM planning with image diffusion models for text-to-SVG.
   - Useful because it decomposes objects and layout before SVG script generation.
 
-- SVGCraft
+- CraftSVG
   - Link: https://arxiv.org/abs/2404.00412
   - Uses an LLM-generated layout and diffusion mechanisms for multi-object
     text-to-SVG scene synthesis.
@@ -47,7 +47,7 @@ control signal for final raster synthesis?
   - Useful as an evaluation source for SVG-plan validity and complexity.
 
 - VCode: SVG as Symbolic Visual Representation
-  - Link: https://openreview.net/pdf?id=5fd401152aaadd8fe09734cdebc896588a36cf09
+  - Link: https://arxiv.org/abs/2511.02778
   - Treats SVG as a symbolic visual representation and studies VLM/LLM fidelity.
   - Useful for arguing that SVG can be a bridge between language and vision.
 
