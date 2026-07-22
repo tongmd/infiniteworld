@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ParaPhys — Parallel-Physics Worlds</title>
+<meta name="description" content="Videos from worlds where the laws of physics are different — engine-generated with exact per-frame ground truth and an analytic coherence gate.">
+<style>
+  :root {
+    --bg: #0d1017;
+    --panel: #151a24;
+    --border: #232a38;
+    --text: #dde3ee;
+    --muted: #8b94a7;
+    --accent: #6ea8ff;
+    --green: #1f7a4d;
+    --green-text: #7dedb2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+    padding: 48px 20px 32px;
+  }
+  main { max-width: 1100px; margin: 0 auto; }
+  header { margin-bottom: 36px; }
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  h1 .sub { color: var(--accent); }
+  .tagline { color: var(--muted); font-size: 1.05rem; margin-top: 6px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 22px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .card video {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    display: block;
+    background: #000;
+  }
+  .card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .family {
+    font-size: 1.02rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .law { color: var(--text); font-size: 0.88rem; }
+  .law code, .fit code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.84em;
+    background: #1c2330;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+  .fit { color: var(--muted); font-size: 0.82rem; }
+  .badge {
+    flex-shrink: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+  .badge.pass { background: rgba(31, 122, 77, 0.25); color: var(--green-text); border-color: var(--green); }
+  .badge.fail { background: rgba(140, 40, 40, 0.25); color: #f0a0a0; border-color: #8c2828; }
+  .gtlink { margin-top: auto; padding-top: 4px; font-size: 0.82rem; }
+  .gtlink a { color: var(--accent); text-decoration: none; }
+  .gtlink a:hover { text-decoration: underline; }
+  footer {
+    margin-top: 44px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>ParaPhys <span class="sub">— Parallel-Physics Worlds</span></h1>
+    <p class="tagline">Videos from worlds where the laws are different — with exact ground truth.</p>
+  </header>
+
+  <section class="grid">
+
+    <article class="card">
+      <video controls preload="metadata" poster="videos/gravity_inverted.jpg">
+        <source src="videos/gravity_inverted.mp4" type="video/mp4">
+      </video>
+      <div class="card-body">
+        <div class="card-head">
+          <span class="family">Gravity Inverted</span>
+          <span class="badge pass">R&sup2; 1.000000</span>
+        </div>
+        <p class="law">Gravity points up: <code>g = +9.81 m/s&sup2;</code> (inverted). The ball falls to the ceiling and rests there.</p>
+        <p class="fit">Fitted vs set: <code>a_fit = +9.8100</code> vs <code>+9.81</code> (0.0% err)</p>
+        <p class="gtlink"><a href="gt/gravity_inverted.json">ground truth (gt/gravity_inverted.json)</a></p>
+      </div>
+    </article>
+
+    <article class="card">
+      <video controls preload="metadata" poster="videos/gravity_scaled.jpg">
+        <source src="videos/gravity_scaled.mp4" type="video/mp4">
+      </video>
+      <div class="card-body">
+        <div class="card-head">
+          <span class="family">Gravity Scaled</span>
+          <span class="badge pass">R&sup2; 1.000000</span>
+        </div>
+        <p class="law">Gravity at 15%: <code>g = &minus;1.4715 m/s&sup2;</code>. Slow-motion drop with low, floaty bounces.</p>
+        <p class="fit">Fitted vs set: <code>g_scale_fit = 0.1500</code> vs <code>0.15</code> (0.0% err)</p>
+        <p class="gtlink"><a href="gt/gravity_scaled.json">ground truth (gt/gravity_scaled.json)</a></p>
+      </div>
+    </article>
+
+    <article class="card">
+      <video controls preload="metadata" poster="videos/friction_zero.jpg">
+        <source src="videos/friction_zero.mp4" type="video/mp4">
+      </video>
+      <div class="card-body">
+        <div class="card-head">
+          <span class="family">Friction Zero</span>
+          <span class="badge pass">R&sup2; 1.000000</span>
+        </div>
+        <p class="law">Friction removed: <code>&mu; = 0</code>. The pushed box slides forever; at reference &mu; = 0.4 it would stop in 0.154 m.</p>
+        <p class="fit">Fitted vs set: <code>v_fit = 1.100000 m/s</code> vs <code>1.10</code> (velocity variation 0.0)</p>
+        <p class="gtlink"><a href="gt/friction_zero.json">ground truth (gt/friction_zero.json)</a></p>
+      </div>
+    </article>
+
+    <article class="card">
+      <video controls preload="metadata" poster="videos/restitution_super.jpg">
+        <source src="videos/restitution_super.mp4" type="video/mp4">
+      </video>
+      <div class="card-body">
+        <div class="card-head">
+          <span class="family">Restitution Super</span>
+          <span class="badge pass">R&sup2; 0.999930</span>
+        </div>
+        <p class="law">Super-elastic bounces: <code>e = 1.25</code>, each apex &times; e&sup2; = 1.5625 (speed clamp 8 m/s).</p>
+        <p class="fit">Fitted vs set: <code>e_fit = 1.248555</code> vs <code>1.25</code> (0.11% err)</p>
+        <p class="gtlink"><a href="gt/restitution_super.json">ground truth (gt/restitution_super.json)</a></p>
+      </div>
+    </article>
+
+    <article class="card">
+      <video controls preload="metadata" poster="videos/dissipation_air.jpg">
+        <source src="videos/dissipation_air.mp4" type="video/mp4">
+      </video>
+      <div class="card-body">
+        <div class="card-head">
+          <span class="family">Dissipation Air</span>
+          <span class="badge pass">R&sup2; 1.000000</span>
+        </div>
+        <p class="law">Thick air: in-flight velocity decays at <code>k = 1.2/s</code> (continuous rate 1.2030/s). The arc dies mid-air.</p>
+        <p class="fit">Fitted vs set: <code>k_fit = 1.20301</code> vs <code>1.2030</code> (0.25% err)</p>
+        <p class="gtlink"><a href="gt/dissipation_air.json">ground truth (gt/dissipation_air.json)</a></p>
+      </div>
+    </article>
+
+    <article class="card">
+      <video controls preload="metadata" poster="videos/buoyancy_inverted.jpg">
+        <source src="videos/buoyancy_inverted.mp4" type="video/mp4">
+      </video>
+      <div class="card-body">
+        <div class="card-head">
+          <span class="family">Buoyancy Inverted</span>
+          <span class="badge pass">R&sup2; 1.000000</span>
+        </div>
+        <p class="law">Inverted buoyancy: submerged dense stone feels <code>F = 1.8&middot;m&middot;g</code> upward &mdash; it bobs and floats at the waterline.</p>
+        <p class="fit">Fitted vs set: pre-entry <code>g_fit = &minus;9.8100</code>; settle residual 0.0095 m &lt; r = 0.12 m</p>
+        <p class="gtlink"><a href="gt/buoyancy_inverted.json">ground truth (gt/buoyancy_inverted.json)</a></p>
+      </div>
+    </article>
+
+  </section>
+
+  <footer>
+    v0 pilot &middot; engine-simulated with analytic coherence gate &middot; Tong Zhang
+  </footer>
+</main>
+</body>
+</html>
