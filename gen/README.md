@@ -1,4 +1,4 @@
-# ParaPhys v0 — anti-physics simulation harness
+# InfiniteWorld v0 — anti-physics simulation harness
 
 Generates short demo videos of worlds with deliberately wrong physics, each
 paired with machine-readable ground truth and an analytic coherence
@@ -7,7 +7,7 @@ certificate (closed-form fit to the trajectory, R^2 gate > 0.95).
 ## Layout
 
 ```
-~/paraphys/
+~/infiniteworld/
   gen/simulate.py        # the harness: sim + fits + PIL renderer (this dir)
   gen/frames/<family>/   # rendered PNG frames, 24 fps
   gen/grids/<family>.png # 3x2 self-check contact sheets (6 evenly spaced frames)
@@ -75,7 +75,7 @@ volume over the stone in buoyancy_inverted, per-family caption. Static camera.
 ## Reproduce
 
 ```
-~/paraphys/.venv/bin/python ~/paraphys/gen/simulate.py     # sim+fits+frames
+~/infiniteworld/.venv/bin/python ~/infiniteworld/gen/simulate.py     # sim+fits+frames
 # then encode (per family):
 ffmpeg -framerate 24 -i gen/frames/F/%04d.png -c:v libx264 -pix_fmt yuv420p \
        -crf 21 site/videos/F.mp4
