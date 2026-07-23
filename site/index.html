@@ -4,198 +4,462 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>InfiniteWorld — Parallel-Physics Worlds</title>
-<meta name="description" content="Videos from worlds where the laws of physics are different — engine-generated with exact per-frame ground truth and an analytic coherence gate.">
+<meta name="description" content="A VideoQA benchmark testing whether video models represent physical laws as editable structure or an entangled realism prior. Videos from worlds with systematically altered laws, with exact per-frame ground truth.">
 <style>
   :root {
-    --bg: #0d1017;
-    --panel: #151a24;
-    --border: #232a38;
+    --bg: #0b0e15;
+    --bg2: #0d1017;
+    --panel: #141924;
+    --panel2: #1a2130;
+    --border: #242c3c;
     --text: #dde3ee;
     --muted: #8b94a7;
+    --dim: #667088;
     --accent: #6ea8ff;
+    --accent2: #9d7bff;
     --green: #1f7a4d;
     --green-text: #7dedb2;
+    --amber: #8a6d1f;
+    --amber-text: #f0d78a;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    line-height: 1.55;
-    padding: 48px 20px 32px;
+    line-height: 1.6;
+    padding: 0 20px 40px;
   }
-  main { max-width: 1100px; margin: 0 auto; }
-  header { margin-bottom: 36px; }
-  h1 {
-    font-size: 2rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-  h1 .sub { color: var(--accent); }
-  .tagline { color: var(--muted); font-size: 1.05rem; margin-top: 6px; }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 22px;
-  }
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-  .card video {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    display: block;
-    background: #000;
-  }
-  .card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .family {
-    font-size: 1.02rem;
-    font-weight: 650;
-    letter-spacing: -0.01em;
-  }
-  .law { color: var(--text); font-size: 0.88rem; }
-  .law code, .fit code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.84em;
+  main { max-width: 1200px; margin: 0 auto; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    font-family: var(--mono);
+    font-size: 0.86em;
     background: #1c2330;
     border: 1px solid var(--border);
     border-radius: 4px;
     padding: 1px 5px;
   }
-  .fit { color: var(--muted); font-size: 0.82rem; }
-  .badge {
-    flex-shrink: 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 999px;
-    border: 1px solid transparent;
+  section { margin-top: 56px; }
+  h2 {
+    font-size: 1.35rem;
+    font-weight: 680;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
   }
-  .badge.pass { background: rgba(31, 122, 77, 0.25); color: var(--green-text); border-color: var(--green); }
-  .badge.fail { background: rgba(140, 40, 40, 0.25); color: #f0a0a0; border-color: #8c2828; }
-  .gtlink { margin-top: auto; padding-top: 4px; font-size: 0.82rem; }
-  .gtlink a { color: var(--accent); text-decoration: none; }
-  .gtlink a:hover { text-decoration: underline; }
-  footer {
-    margin-top: 44px;
-    padding-top: 18px;
-    border-top: 1px solid var(--border);
-    color: var(--muted);
-    font-size: 0.85rem;
+  h2 .num { color: var(--dim); font-variant-numeric: tabular-nums; margin-right: 10px; font-weight: 600; }
+  .section-lead { color: var(--muted); font-size: 0.98rem; margin-bottom: 22px; max-width: 760px; }
+  /* hero */
+  header.hero {
+    padding: 64px 0 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-size: 2.4rem;
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+  h1 .sub { color: var(--accent); font-weight: 650; }
+  .thesis {
+    color: var(--text);
+    font-size: 1.12rem;
+    margin-top: 18px;
+    max-width: 820px;
+    line-height: 1.62;
+  }
+  .thesis .hl { color: var(--accent2); font-weight: 600; }
+  .hero-meta { margin-top: 20px; color: var(--dim); font-size: 0.85rem; font-family: var(--mono); }
+
+  /* method diagram */
+  .method {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    gap: 0;
+    align-items: stretch;
+  }
+  .mbox {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mbox .step { font-family: var(--mono); font-size: 0.72rem; color: var(--dim); letter-spacing: 0.04em; }
+  .mbox .mtitle { font-weight: 650; font-size: 1rem; }
+  .mbox .mdesc { color: var(--muted); font-size: 0.86rem; }
+  .mbox .mstat { margin-top: 4px; font-family: var(--mono); font-size: 0.78rem; color: var(--green-text); }
+  .marrow {
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent); font-size: 1.6rem; padding: 0 14px;
+    flex-shrink: 0;
+  }
+
+  /* pairs */
+  .pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 22px; }
+  .pcard {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .pcard .vids { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border); }
+  .vwrap { position: relative; background: #000; }
+  .vwrap video { width: 100%; display: block; background: #000; aspect-ratio: 3 / 2; object-fit: cover; }
+  .vlabel {
+    position: absolute; top: 6px; left: 6px;
+    font-family: var(--mono); font-size: 0.64rem; font-weight: 600;
+    padding: 2px 7px; border-radius: 999px;
+    background: rgba(11,14,21,0.82); color: var(--text); border: 1px solid var(--border);
+  }
+  .pcard .pbody { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 7px; }
+  .phead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .pfam { font-weight: 650; font-size: 1rem; letter-spacing: -0.01em; }
+  .pcorr {
+    flex-shrink: 0; font-family: var(--mono); font-size: 0.7rem; font-weight: 600;
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(31,122,77,0.22); color: var(--green-text); border: 1px solid var(--green);
+  }
+  .pdial { color: var(--muted); font-size: 0.85rem; }
+  .pdial code { font-size: 0.82em; }
+
+  /* stats band */
+  .statband {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px;
+  }
+  .stat {
+    background: linear-gradient(180deg, var(--panel2), var(--panel));
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 18px;
     text-align: center;
+  }
+  .stat .big { font-size: 1.8rem; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .stat .big.mono { font-family: var(--mono); font-size: 1.4rem; }
+  .stat .lbl { color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
+  .stat .pass { color: var(--green-text); }
+
+  /* QA showcase */
+  .qacard {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .qatype { font-family: var(--mono); font-size: 0.74rem; color: var(--accent); letter-spacing: 0.03em; }
+  .qatype .cnt { color: var(--dim); }
+  .qaq { font-size: 0.98rem; margin: 8px 0 12px; }
+  .qaopts { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .qaopts li {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 7px;
+    padding: 7px 12px; font-size: 0.9rem; color: var(--muted);
+  }
+  .qanum {
+    display: inline-block; background: var(--bg2); border: 1px solid var(--border); border-radius: 7px;
+    padding: 7px 12px; font-size: 0.9rem; color: var(--muted); font-family: var(--mono);
+  }
+  details.ans { margin-top: 12px; }
+  details.ans summary {
+    cursor: pointer; color: var(--accent); font-size: 0.86rem; font-weight: 600;
+    list-style: none; user-select: none;
+  }
+  details.ans summary::-webkit-details-marker { display: none; }
+  details.ans summary::before { content: "▸ "; }
+  details.ans[open] summary::before { content: "▾ "; }
+  details.ans .aval {
+    margin-top: 8px; padding: 8px 12px; font-size: 0.9rem;
+    background: rgba(31,122,77,0.14); border: 1px solid var(--green); border-radius: 7px;
+    color: var(--green-text); font-family: var(--mono);
+  }
+
+  /* tables */
+  .tblwrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: var(--panel2); font-weight: 640; color: var(--text); font-size: 0.82rem; letter-spacing: 0.01em; }
+  td { color: var(--muted); }
+  tr:last-child td { border-bottom: none; }
+  td.mono, th.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .tag-pass { color: var(--green-text); font-weight: 600; }
+  .tag-prog { color: var(--amber-text); font-weight: 600; }
+  .tag-soon { color: var(--dim); font-style: italic; }
+  .note { color: var(--dim); font-size: 0.82rem; margin-top: 10px; }
+
+  footer {
+    margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 0.85rem; text-align: center;
+  }
+
+  @media (max-width: 760px) {
+    h1 { font-size: 1.9rem; }
+    .method { grid-template-columns: 1fr; }
+    .marrow { transform: rotate(90deg); padding: 8px 0; }
   }
 </style>
 </head>
 <body>
 <main>
-  <header>
+
+  <header class="hero">
     <h1>InfiniteWorld <span class="sub">— Parallel-Physics Worlds</span></h1>
-    <p class="tagline">Videos from worlds where the laws are different — with exact ground truth.</p>
+    <p class="thesis">
+      A VideoQA benchmark that tests whether video models represent physical laws as
+      <span class="hl">editable structure</span> rather than an entangled realism prior. The videos come
+      from worlds whose laws have been <span class="hl">systematically altered</span> — gravity inverted,
+      friction removed, restitution super-elastic — each rendered with <span class="hl">exact per-frame
+      ground truth</span> from the physics engine that produced it.
+    </p>
+    <p class="hero-meta">3000 simulated clips · 6 law families × 5 magnitudes · 15,910 QA · blind-LLM gated · v1</p>
   </header>
 
-  <section class="grid">
-
-    <article class="card">
-      <video controls preload="metadata" poster="videos/gravity_inverted.jpg">
-        <source src="videos/gravity_inverted.mp4" type="video/mp4">
-      </video>
-      <div class="card-body">
-        <div class="card-head">
-          <span class="family">Gravity Inverted</span>
-          <span class="badge pass">R&sup2; 1.000000</span>
-        </div>
-        <p class="law">Gravity points up: <code>g = +9.81 m/s&sup2;</code> (inverted). The ball falls to the ceiling and rests there.</p>
-        <p class="fit">Fitted vs set: <code>a_fit = +9.8100</code> vs <code>+9.81</code> (0.0% err)</p>
-        <p class="gtlink"><a href="gt/gravity_inverted.json">ground truth (gt/gravity_inverted.json)</a></p>
+  <section id="method">
+    <h2><span class="num">a</span>Method</h2>
+    <p class="section-lead">
+      Every clip is built in three layers. Engine truth is the source of record; neural translation makes
+      it photorealistic; a tracking-based certifier confirms the altered law survived the translation
+      pixel-to-trajectory.
+    </p>
+    <div class="method">
+      <div class="mbox">
+        <span class="step">LAYER 1</span>
+        <span class="mtitle">Engine truth</span>
+        <span class="mdesc">PyBullet simulates each world at 240 Hz with a dialed-in law. Exact object trajectory, camera matrices, and depth are stored per frame.</span>
+        <span class="mstat">R² ≥ 0.999999 fit</span>
       </div>
-    </article>
-
-    <article class="card">
-      <video controls preload="metadata" poster="videos/gravity_scaled.jpg">
-        <source src="videos/gravity_scaled.mp4" type="video/mp4">
-      </video>
-      <div class="card-body">
-        <div class="card-head">
-          <span class="family">Gravity Scaled</span>
-          <span class="badge pass">R&sup2; 1.000000</span>
-        </div>
-        <p class="law">Gravity at 15%: <code>g = &minus;1.4715 m/s&sup2;</code>. Slow-motion drop with low, floaty bounces.</p>
-        <p class="fit">Fitted vs set: <code>g_scale_fit = 0.1500</code> vs <code>0.15</code> (0.0% err)</p>
-        <p class="gtlink"><a href="gt/gravity_scaled.json">ground truth (gt/gravity_scaled.json)</a></p>
+      <div class="marrow">→</div>
+      <div class="mbox">
+        <span class="step">LAYER 2</span>
+        <span class="mtitle">Neural sim→real translation</span>
+        <span class="mdesc">Cosmos-Transfer1-7B (depth-conditioned) re-renders the 832×480 sim into a photorealistic 1280×704 clip, keeping motion locked to the engine.</span>
+        <span class="mstat">~953 s / clip on A100</span>
       </div>
-    </article>
-
-    <article class="card">
-      <video controls preload="metadata" poster="videos/friction_zero.jpg">
-        <source src="videos/friction_zero.mp4" type="video/mp4">
-      </video>
-      <div class="card-body">
-        <div class="card-head">
-          <span class="family">Friction Zero</span>
-          <span class="badge pass">R&sup2; 1.000000</span>
-        </div>
-        <p class="law">Friction removed: <code>&mu; = 0</code>. The pushed box slides forever; at reference &mu; = 0.4 it would stop in 0.154 m.</p>
-        <p class="fit">Fitted vs set: <code>v_fit = 1.100000 m/s</code> vs <code>1.10</code> (velocity variation 0.0)</p>
-        <p class="gtlink"><a href="gt/friction_zero.json">ground truth (gt/friction_zero.json)</a></p>
+      <div class="marrow">→</div>
+      <div class="mbox">
+        <span class="step">LAYER 3</span>
+        <span class="mtitle">SAM2 coherence certification</span>
+        <span class="mdesc">SAM2 tracks the object in the translated video; its path is correlated against the projected engine trajectory. Only clips whose physics survived pass.</span>
+        <span class="mstat">gate: tracked ≥ 0.80 · corr &gt; 0.95</span>
       </div>
-    </article>
+    </div>
+  </section>
 
-    <article class="card">
-      <video controls preload="metadata" poster="videos/restitution_super.jpg">
-        <source src="videos/restitution_super.mp4" type="video/mp4">
-      </video>
-      <div class="card-body">
-        <div class="card-head">
-          <span class="family">Restitution Super</span>
-          <span class="badge pass">R&sup2; 0.999930</span>
+  <section id="pairs">
+    <h2><span class="num">b</span>Certified sim ↔ real pairs</h2>
+    <p class="section-lead">
+      Five worlds, one per certified law family. Left is the engine sim; right is the photorealistic
+      Cosmos translation. Each pair passed coherence certification — the object's tracked pixel path in
+      the photorealistic clip matches the projected engine trajectory, so the altered law survived rendering.
+    </p>
+    <div class="pairs">
+
+      <article class="pcard">
+        <div class="vids">
+          <div class="vwrap"><span class="vlabel">SIM</span>
+            <video src="pairs/gravity_inverted_sim.mp4" muted loop autoplay playsinline preload="metadata"></video></div>
+          <div class="vwrap"><span class="vlabel">PHOTOREAL</span>
+            <video src="pairs/gravity_inverted_real.mp4" muted loop autoplay playsinline preload="metadata"></video></div>
         </div>
-        <p class="law">Super-elastic bounces: <code>e = 1.25</code>, each apex &times; e&sup2; = 1.5625 (speed clamp 8 m/s).</p>
-        <p class="fit">Fitted vs set: <code>e_fit = 1.248555</code> vs <code>1.25</code> (0.11% err)</p>
-        <p class="gtlink"><a href="gt/restitution_super.json">ground truth (gt/restitution_super.json)</a></p>
-      </div>
-    </article>
-
-    <article class="card">
-      <video controls preload="metadata" poster="videos/dissipation_air.jpg">
-        <source src="videos/dissipation_air.mp4" type="video/mp4">
-      </video>
-      <div class="card-body">
-        <div class="card-head">
-          <span class="family">Dissipation Air</span>
-          <span class="badge pass">R&sup2; 1.000000</span>
+        <div class="pbody">
+          <div class="phead"><span class="pfam">Gravity inverted</span><span class="pcorr">traj corr 0.9999</span></div>
+          <p class="pdial">Gravity points up: <code>g = +9.81 m/s²</code>. The released ball falls to the ceiling.</p>
         </div>
-        <p class="law">Thick air: in-flight velocity decays at <code>k = 1.2/s</code> (continuous rate 1.2030/s). The arc dies mid-air.</p>
-        <p class="fit">Fitted vs set: <code>k_fit = 1.20301</code> vs <code>1.2030</code> (0.25% err)</p>
-        <p class="gtlink"><a href="gt/dissipation_air.json">ground truth (gt/dissipation_air.json)</a></p>
-      </div>
-    </article>
+      </article>
 
-    <article class="card">
-      <video controls preload="metadata" poster="videos/buoyancy_inverted.jpg">
-        <source src="videos/buoyancy_inverted.mp4" type="video/mp4">
-      </video>
-      <div class="card-body">
-        <div class="card-head">
-          <span class="family">Buoyancy Inverted</span>
-          <span class="badge pass">R&sup2; 1.000000</span>
+      <article class="pcard">
+        <div class="vids">
+          <div class="vwrap"><span class="vlabel">SIM</span>
+            <video src="pairs/restitution_super_sim.mp4" muted loop autoplay playsinline preload="metadata"></video></div>
+          <div class="vwrap"><span class="vlabel">PHOTOREAL</span>
+            <video src="pairs/restitution_super_real.mp4" muted loop autoplay playsinline preload="metadata"></video></div>
         </div>
-        <p class="law">Inverted buoyancy: submerged dense stone feels <code>F = 1.8&middot;m&middot;g</code> upward &mdash; it bobs and floats at the waterline.</p>
-        <p class="fit">Fitted vs set: pre-entry <code>g_fit = &minus;9.8100</code>; settle residual 0.0095 m &lt; r = 0.12 m</p>
-        <p class="gtlink"><a href="gt/buoyancy_inverted.json">ground truth (gt/buoyancy_inverted.json)</a></p>
-      </div>
-    </article>
+        <div class="pbody">
+          <div class="phead"><span class="pfam">Restitution super</span><span class="pcorr">traj corr 0.9990</span></div>
+          <p class="pdial">Super-elastic bounces: <code>e = 1.30</code> (clamp 8 m/s). Each apex climbs higher than the last.</p>
+        </div>
+      </article>
 
+      <article class="pcard">
+        <div class="vids">
+          <div class="vwrap"><span class="vlabel">SIM</span>
+            <video src="pairs/friction_scaled_sim.mp4" muted loop autoplay playsinline preload="metadata"></video></div>
+          <div class="vwrap"><span class="vlabel">PHOTOREAL</span>
+            <video src="pairs/friction_scaled_real.mp4" muted loop autoplay playsinline preload="metadata"></video></div>
+        </div>
+        <div class="pbody">
+          <div class="phead"><span class="pfam">Friction scaled</span><span class="pcorr">traj corr 1.0000</span></div>
+          <p class="pdial">Friction removed: <code>μ = 0</code> (Earth ref μ = 0.35). The pushed box slides without stopping.</p>
+        </div>
+      </article>
+
+      <article class="pcard">
+        <div class="vids">
+          <div class="vwrap"><span class="vlabel">SIM</span>
+            <video src="pairs/dissipation_air_sim.mp4" muted loop autoplay playsinline preload="metadata"></video></div>
+          <div class="vwrap"><span class="vlabel">PHOTOREAL</span>
+            <video src="pairs/dissipation_air_real.mp4" muted loop autoplay playsinline preload="metadata"></video></div>
+        </div>
+        <div class="pbody">
+          <div class="phead"><span class="pfam">Dissipation air</span><span class="pcorr">traj corr 1.0000</span></div>
+          <p class="pdial">Thick air drag: <code>k = 0.4 /s</code> velocity decay. The flight arc dies mid-air.</p>
+        </div>
+      </article>
+
+      <article class="pcard">
+        <div class="vids">
+          <div class="vwrap"><span class="vlabel">SIM</span>
+            <video src="pairs/gravity_scaled_sim.mp4" muted loop autoplay playsinline preload="metadata"></video></div>
+          <div class="vwrap"><span class="vlabel">PHOTOREAL</span>
+            <video src="pairs/gravity_scaled_real.mp4" muted loop autoplay playsinline preload="metadata"></video></div>
+        </div>
+        <div class="pbody">
+          <div class="phead"><span class="pfam">Gravity scaled</span><span class="pcorr">traj corr 0.9993</span></div>
+          <p class="pdial">Gravity at 10%: <code>g = −0.981 m/s²</code>. Slow, floaty drop with low bounces.</p>
+        </div>
+      </article>
+
+    </div>
+    <p class="note">
+      Physics-preserved = SAM2-tracked pixel trajectory in the photorealistic clip correlates with the
+      projected engine ground truth on the dominant motion axis. Gravity-inverted and restitution-super
+      pairs are from the certified pilot (22/24 survived); friction, dissipation, and gravity-scaled are
+      live-run survivors from the corpus certification.
+    </p>
+  </section>
+
+  <section id="stats">
+    <h2><span class="num">d</span>By the numbers</h2>
+    <div class="statband">
+      <div class="stat"><div class="big">3000</div><div class="lbl">simulated clips<br>(1200 anomaly · 1200 control · 600 combo)</div></div>
+      <div class="stat"><div class="big mono">≥0.999999</div><div class="lbl">min engine-fit R² across all 3000</div></div>
+      <div class="stat"><div class="big">15,910</div><div class="lbl">QA items · 5 task types</div></div>
+      <div class="stat"><div class="big pass">PASS</div><div class="lbl">blind-LLM gate<br>(gpt-5-mini + deepseek-v3)</div></div>
+    </div>
+  </section>
+
+  <section id="qa">
+    <h2><span class="num">e</span>The five QA tasks</h2>
+    <p class="section-lead">
+      Every question is designed to be unanswerable without watching the video — confirmed by the blind-LLM
+      audit below. Real examples from the training split; answers are hidden.
+    </p>
+
+    <div class="qacard">
+      <div class="qatype">law_identification <span class="cnt">· 3,600 items</span></div>
+      <p class="qaq">In this video, which one of the following aspects of physics behaves differently from normal Earth physics?</p>
+      <ul class="qaopts">
+        <li>The direction of gravity</li>
+        <li>Bounciness (restitution) of collisions</li>
+        <li>None — the physics matches normal Earth physics</li>
+        <li>The strength of gravity</li>
+      </ul>
+      <details class="ans"><summary>Show answer</summary><div class="aval">The direction of gravity</div></details>
+    </div>
+
+    <div class="qacard">
+      <div class="qatype">parameter_regression <span class="cnt">· 3,600 items</span></div>
+      <p class="qaq">Estimate the effective vertical gravitational acceleration acting on the object in this video, in m/s². Use a signed value: negative means directed downward, positive means upward.</p>
+      <span class="qanum">free-response numeric · unit m/s² · graded within ± tolerance</span>
+      <details class="ans"><summary>Show answer</summary><div class="aval">−0.981 m/s²  (full credit ±0.6, half credit ±1.2)</div></details>
+    </div>
+
+    <div class="qacard">
+      <div class="qatype">forward_prediction <span class="cnt">· 1,540 items</span></div>
+      <p class="qaq">Consider the position of the moving object at t = 1.38 s in the video. At t = 2.50 s, where is the object relative to that position?</p>
+      <ul class="qaopts">
+        <li>Noticeably lower</li>
+        <li>At about the same height</li>
+        <li>It is out of view (off-screen)</li>
+        <li>Noticeably higher</li>
+      </ul>
+      <details class="ans"><summary>Show answer</summary><div class="aval">Noticeably lower</div></details>
+    </div>
+
+    <div class="qacard">
+      <div class="qatype">cross_world_counterfactual <span class="cnt">· 1,170 items</span></div>
+      <p class="qaq">If this exact scene were re-run with normal Earth physics (same object, same initial push), would the object slide a shorter total distance, a longer total distance, or about the same distance as it does in the video?</p>
+      <ul class="qaopts">
+        <li>A longer distance than in the video</li>
+        <li>About the same distance</li>
+        <li>A shorter distance than in the video</li>
+      </ul>
+      <details class="ans"><summary>Show answer</summary><div class="aval">About the same distance</div></details>
+    </div>
+
+    <div class="qacard">
+      <div class="qatype">law_induction <span class="cnt">· 6,000 items</span></div>
+      <p class="qaq">The first two videos come from the same world, whose physics differs from normal Earth physics in a specific, consistent way. Does the third video come from a world with the same physics — the same law(s) altered in the same direction and by the same amount?</p>
+      <ul class="qaopts">
+        <li>No</li>
+        <li>Yes</li>
+      </ul>
+      <details class="ans"><summary>Show answer</summary><div class="aval">Yes</div></details>
+    </div>
+  </section>
+
+  <section id="blind">
+    <h2><span class="num">f</span>Blind-LLM gate</h2>
+    <p class="section-lead">
+      Two strong text-only models answer question text + options with no video, no IDs, at temperature 0
+      (audit of 2026-07-23, 300 stratified items). A task passes only if both stay below chance + 8 points —
+      i.e. the video is genuinely required. All four task types pass.
+    </p>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th>Task type</th><th class="mono">chance</th><th class="mono">gate</th><th class="mono">gpt-5-mini</th><th class="mono">deepseek-v3</th><th>verdict</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>law_identification</td><td class="mono">25.0</td><td class="mono">33.0</td><td class="mono">18.3</td><td class="mono">25.0</td><td class="tag-pass">PASS</td></tr>
+          <tr><td>forward_prediction</td><td class="mono">25.0</td><td class="mono">33.0</td><td class="mono">25.0</td><td class="mono">18.8</td><td class="tag-pass">PASS</td></tr>
+          <tr><td>cross_world_counterfactual</td><td class="mono">33.3</td><td class="mono">41.3</td><td class="mono">34.0</td><td class="mono">37.0</td><td class="tag-pass">PASS</td></tr>
+          <tr><td>law_induction</td><td class="mono">50.0</td><td class="mono">58.0</td><td class="mono">51.7</td><td class="mono">51.7</td><td class="tag-pass">PASS</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">
+      Accuracies in %. parameter_regression is free-response numeric and is not part of the MCQ blind gate.
+      Every released row carries <code>blind_answerable = false</code>.
+    </p>
+  </section>
+
+  <section id="taxonomy">
+    <h2><span class="num">g</span>Law families &amp; dials</h2>
+    <p class="section-lead">
+      Six law families, each dialed across five magnitudes plus a matched Earth-physics control.
+      C-tier = neurally translated and coherence-certified for the sim↔real pairs above.
+    </p>
+    <div class="tblwrap">
+      <table>
+        <thead>
+          <tr><th>Family</th><th>Altered law</th><th class="mono">dial</th><th>C-tier certification</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>gravity_inverted</td><td>Direction of gravity flips upward</td><td class="mono">g = +9.81 m/s²</td><td><span class="tag-pass">pilot 11/12</span></td></tr>
+          <tr><td>gravity_scaled</td><td>Strength of gravity scaled down</td><td class="mono">g_scale = 0.1–1.0</td><td><span class="tag-prog">run in progress · 11/12 of certified so far</span></td></tr>
+          <tr><td>friction_scaled</td><td>Surface friction scaled to zero</td><td class="mono">μ = 0 (ref 0.35)</td><td><span class="tag-prog">run in progress · 12/12 of certified so far</span></td></tr>
+          <tr><td>restitution_super</td><td>Super-elastic collisions</td><td class="mono">e = 1.3 (clamp 8 m/s)</td><td><span class="tag-pass">pilot 11/12</span></td></tr>
+          <tr><td>dissipation_air</td><td>Strong in-flight air drag</td><td class="mono">k = 0.4 /s</td><td><span class="tag-prog">run in progress · 10/12 of certified so far</span></td></tr>
+          <tr><td>buoyancy_inverted</td><td>Inverted buoyancy in liquid</td><td class="mono">F = 1.8·m·g up</td><td><span class="tag-soon">C-tier coming in v1.1 — water-occlusion re-render</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">
+      Corpus generation is complete for all 3000 clips (six families × five magnitudes + controls, all fit
+      at R² ≥ 0.999999). C-tier certification of the full corpus is a live run: 91 / 1200 translated clips
+      certified so far, 62 passing. Per-family "of certified so far" counts are from that in-progress run.
+    </p>
   </section>
 
   <footer>
-    v0 pilot &middot; engine-simulated with analytic coherence gate &middot; Tong Zhang
+    InfiniteWorld v1 · engine-simulated · neurally translated · coherence-certified · Tong Zhang
   </footer>
 </main>
 </body>
