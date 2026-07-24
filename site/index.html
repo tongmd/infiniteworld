@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>InfiniteWorld — Parallel-Physics Worlds</title>
-<meta name="description" content="A VideoQA benchmark testing whether video models represent physical laws as editable structure or an entangled realism prior. Videos from worlds with systematically altered laws, with exact per-frame ground truth.">
+<meta name="description" content="A VideoQA benchmark for physical-law understanding: videos from worlds with systematically altered physics, with exact per-frame ground truth.">
+<link rel="icon" type="image/png" href="favicon-96x96.png" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
   :root {
     --bg: #0b0e15;
@@ -219,11 +221,10 @@
   <header class="hero">
     <h1>InfiniteWorld <span class="sub">— Parallel-Physics Worlds</span></h1>
     <p class="thesis">
-      A VideoQA benchmark that tests whether video models represent physical laws as
-      <span class="hl">editable structure</span> rather than an entangled realism prior. The videos come
-      from worlds whose laws have been <span class="hl">systematically altered</span> — gravity inverted,
-      friction removed, restitution super-elastic — each rendered with <span class="hl">exact per-frame
-      ground truth</span> from the physics engine that produced it.
+      A VideoQA benchmark for physical-law understanding. Videos come from worlds whose laws are
+      <span class="hl">systematically altered</span> — gravity inverted, friction removed, collisions
+      super-elastic — each with <span class="hl">exact per-frame ground truth</span> from the engine
+      that produced it.
     </p>
     <p class="hero-meta">3000 simulated clips · 6 law families × 5 magnitudes · 15,910 QA · blind-LLM gated · v1</p>
   </header>
@@ -231,29 +232,27 @@
   <section id="method">
     <h2><span class="num">a</span>Method</h2>
     <p class="section-lead">
-      Every clip is built in three layers. Engine truth is the source of record; neural translation makes
-      it photorealistic; a tracking-based certifier confirms the altered law survived the translation
-      pixel-to-trajectory.
+      Three layers: engine truth → photoreal translation → tracking-based certification.
     </p>
     <div class="method">
       <div class="mbox">
         <span class="step">LAYER 1</span>
         <span class="mtitle">Engine truth</span>
-        <span class="mdesc">PyBullet simulates each world at 240 Hz with a dialed-in law. Exact object trajectory, camera matrices, and depth are stored per frame.</span>
+        <span class="mdesc">PyBullet at 240 Hz with a dialed-in law. Exact trajectory, camera, and depth per frame.</span>
         <span class="mstat">R² ≥ 0.999999 fit</span>
       </div>
       <div class="marrow">→</div>
       <div class="mbox">
         <span class="step">LAYER 2</span>
         <span class="mtitle">Neural sim→real translation</span>
-        <span class="mdesc">Cosmos-Transfer1-7B (depth-conditioned) re-renders the 832×480 sim into a photorealistic 1280×704 clip, keeping motion locked to the engine.</span>
+        <span class="mdesc">Depth-conditioned Cosmos-Transfer1-7B re-renders the sim photorealistically, motion locked to the engine.</span>
         <span class="mstat">~953 s / clip on A100</span>
       </div>
       <div class="marrow">→</div>
       <div class="mbox">
         <span class="step">LAYER 3</span>
         <span class="mtitle">SAM2 coherence certification</span>
-        <span class="mdesc">SAM2 tracks the object in the translated video; its path is correlated against the projected engine trajectory. Only clips whose physics survived pass.</span>
+        <span class="mdesc">SAM2 tracks the translated object against the projected engine trajectory. Fail → discard.</span>
         <span class="mstat">gate: tracked ≥ 0.80 · corr &gt; 0.95</span>
       </div>
     </div>
@@ -262,10 +261,8 @@
   <section id="pairs">
     <h2><span class="num">b</span>Certified sim ↔ real pairs</h2>
     <p class="section-lead">
-      Six worlds — one per certified law family, plus a two-law combination. Left is the engine sim;
-      right is the photorealistic Cosmos translation. Each pair passed coherence certification — the
-      object's tracked pixel path in the photorealistic clip matches the projected engine trajectory,
-      so the altered law survived rendering — plus a human artifact screen.
+      Left: engine sim. Right: Cosmos translation. Every pair passed trajectory certification and a
+      human artifact screen.
     </p>
     <div class="pairs">
 
@@ -349,20 +346,16 @@
 
     </div>
     <p class="note">
-      Physics-preserved = SAM2-tracked pixel trajectory in the photorealistic clip correlates with the
-      projected engine ground truth on the dominant motion axis. All six pairs are survivors of the live
-      corpus-v1 certification run (traj-corr gate + duplication scan + human visual screening); the full
-      1,200-clip photoreal tier is being translated and certified continuously.
+      Physics-preserved = SAM2-tracked trajectory matches the projected engine ground truth.
+      The full 1,200-clip photoreal tier is translating and certifying continuously.
     </p>
   </section>
 
   <section id="gallery">
-    <h2><span class="num">c</span>Engine-tier gallery: dials, not vibes</h2>
+    <h2><span class="num">c</span>Engine tier: every law is a dial</h2>
     <p class="section-lead">
-      Every law is a continuous dial, not a binary switch. Below: the weakest (m0) and strongest (m4)
-      magnitude of each family, plus two law combinations and two normal-physics controls — all straight
-      from the certified engine tier (min fit R² 0.999999). The benchmark's parameter-regression and
-      law-induction tasks live on these dials.
+      Weakest (m0) vs strongest (m4) magnitude per family, plus combos and normal-physics controls.
+      Parameter-regression and law-induction tasks live on these dials.
     </p>
     <div class="gallery-grid">
       <figure class="gcell"><video src="gallery/gravity_inverted_m0_s00.mp4" muted loop autoplay playsinline preload="metadata"></video>
@@ -399,8 +392,7 @@
         <figcaption><b>control</b> normal physics (scaled-gravity scene)</figcaption></figure>
     </div>
     <p class="note">
-      1,200 anomaly clips (6 families × 5 magnitudes × 40 scenes) + 1,200 matched controls + 600 combos.
-      Controls share scene statistics with anomalies, so "spot the weird one" cannot be solved from style.
+      1,200 anomaly (6 families × 5 magnitudes × 40 scenes) + 1,200 matched controls + 600 combos.
     </p>
   </section>
 
@@ -412,15 +404,15 @@
       <div class="stat"><div class="big">15,910</div><div class="lbl">QA items · 5 task types</div></div>
       <div class="stat"><div class="big pass">PASS</div><div class="lbl">blind-LLM gate<br>(gpt-5-mini + deepseek-v3)</div></div>
       <div class="stat"><div class="big">1,200</div><div class="lbl">photoreal tier in flight<br>(4×A100, rolling SAM2 certification)</div></div>
-      <div class="stat"><div class="big mono">1e-9</div><div class="lbl">bit-level reproducibility<br>(corpus regenerated & verified after full compute loss)</div></div>
+      <div class="stat"><div class="big mono">1e-9</div><div class="lbl">bit-level reproducibility<br>(corpus regenerated &amp; verified)</div></div>
     </div>
   </section>
 
   <section id="qa">
     <h2><span class="num">e</span>The five QA tasks</h2>
     <p class="section-lead">
-      Every question is designed to be unanswerable without watching the video — confirmed by the blind-LLM
-      audit below. Real examples from the training split; answers are hidden.
+      Unanswerable without watching the video — enforced by the blind-LLM audit below.
+      Examples from the training split.
     </p>
 
     <div class="qacard">
@@ -479,9 +471,8 @@
   <section id="blind">
     <h2><span class="num">f</span>Blind-LLM gate</h2>
     <p class="section-lead">
-      Two strong text-only models answer question text + options with no video, no IDs, at temperature 0
-      (audit of 2026-07-23, 300 stratified items). A task passes only if both stay below chance + 8 points —
-      i.e. the video is genuinely required. All four task types pass.
+      Text-only models see question + options, no video (temperature 0, 300 stratified items).
+      A task passes only if both stay below chance + 8 pts. All four types pass.
     </p>
     <div class="tblwrap">
       <table>
@@ -505,8 +496,7 @@
   <section id="taxonomy">
     <h2><span class="num">g</span>Law families &amp; dials</h2>
     <p class="section-lead">
-      Six law families, each dialed across five magnitudes plus a matched Earth-physics control.
-      C-tier = neurally translated and coherence-certified for the sim↔real pairs above.
+      Six families × five magnitudes, plus matched Earth-physics controls.
     </p>
     <div class="tblwrap">
       <table>
