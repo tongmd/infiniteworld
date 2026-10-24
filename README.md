@@ -1,5 +1,7 @@
 # InfiniteWorld — Parallel-Physics Worlds Video Benchmark (v0 pilot)
 
+[Project page](https://infiniteworld.stonezhang.com/) | [Paper (PDF)](https://infiniteworld.stonezhang.com/paper.pdf)
+
 InfiniteWorld is a benchmark of short videos rendered from worlds whose physical laws have been systematically modified — gravity points up, friction is gone, bounces gain energy — generated directly by a physics engine so that every clip ships with exact per-frame ground truth (240 Hz state trajectories) and passes an **analytic coherence gate**: a closed-form model of the modified law is fit to the ground-truth trajectory of each clip, and the clip is only admitted if the fitted parameter recovers the set parameter (R² per clip reported below). v0 is a small demo pilot: 6 single-law families, one scene each, planar dynamics, numpy semi-implicit Euler engine (dt = 1/240, event-resolved contacts).
 
 ## v0 families
